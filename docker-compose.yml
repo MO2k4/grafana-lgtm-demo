@@ -1,0 +1,24 @@
+services:
+  # All-in-one Grafana LGTM stack (Loki, Grafana, Tempo, Mimir)
+  grafana-lgtm:
+    image: grafana/otel-lgtm
+    container_name: otel-lgtm
+    ports:
+      - "3000:3000"   # Grafana UI
+      - "4317:4317"   # OTLP gRPC receiver
+      - "4318:4318"   # OTLP HTTP receiver
+    environment:
+      # Optional: Set Grafana admin password
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      # Optional: Persist Grafana data
+      - grafana-storage:/var/lib/grafana
+    networks:
+      - otel-network
+
+volumes:
+  grafana-storage:
+
+networks:
+  otel-network:
+    driver: bridge
