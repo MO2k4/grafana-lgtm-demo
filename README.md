@@ -54,40 +54,31 @@ A comprehensive demonstration of OpenTelemetry integration in a .NET 8 Web API a
 ### TestContainers
 - `Testcontainers.MsSql` - SQL Server TestContainers support
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
-### 1. Clone and Setup
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd otel-demo
+   ```
 
-```bash
-git clone <your-repository-url>
-cd otel-demo
-```
+2. **Run the application**
+   ```bash
+   dotnet run --project OpenTelemetryDemo.csproj
+   ```
+   
+   The application will automatically:
+   - Start the Grafana LGTM observability stack container
+   - Start a SQL Server container
+   - Apply EF Core migrations and seed data
+   - Begin collecting telemetry data
 
-### 2. Start the Observability Stack
+3. **Access the services**
+   - **Application API**: http://localhost:5085
+   - **Swagger UI**: http://localhost:5085/swagger
+   - **Grafana Dashboard**: http://localhost:3000 (admin/admin)
 
-Start the Grafana LGTM stack using Docker Compose:
-
-```bash
-docker-compose up -d
-```
-
-This will start:
-- **Grafana** on http://localhost:3000 (admin/admin)
-- **Tempo** on http://localhost:3200
-- **Loki** on http://localhost:3100
-- **Prometheus** on http://localhost:9090
-- **OpenTelemetry Collector** on ports 4317 (gRPC) and 4318 (HTTP)
-
-### 3. Run the Application
-
-```bash
-dotnet run
-```
-
-The API will be available at:
-- **HTTP**: http://localhost:5000
-- **HTTPS**: https://localhost:5001
-- **Swagger**: https://localhost:5001/swagger
+> **Note**: All infrastructure is managed by TestContainers - no need for manual Docker commands!
 
 ## 🔍 API Endpoints
 
@@ -246,22 +237,24 @@ The project structure supports:
    - Check Docker permissions
 
 2. **OTLP connection issues**
-   - Verify the observability stack is running
-   - Check network connectivity between containers
+   - Containers are managed automatically by TestContainers
+   - Check application logs for container startup issues
+   - Verify Docker is running and accessible
 
 3. **Database connection issues**
-   - Ensure SQL Server container is healthy
-   - Check connection string configuration
+   - TestContainers handles SQL Server automatically
+   - Check application logs for database initialization errors
+   - Ensure sufficient Docker resources are available
 
 ### Logs
 
 View application logs:
 ```bash
-# Container logs
-docker-compose logs -f
-
-# Application logs (if running locally)
+# Application logs with detailed output
 dotnet run --verbosity diagnostic
+
+# Check TestContainers output in application logs
+# All container lifecycle events are logged by the application
 ```
 
 ## 🤝 Contributing

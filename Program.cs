@@ -24,6 +24,24 @@ var activitySource = new ActivitySource("OpenTelemetryDemo");
 builder.Services.AddHttpClient<ExternalApiService>();
 builder.Services.AddSingleton<TestContainersService>();
 
+// Initialize TestContainers early to get endpoints
+var testContainersService = new TestContainersService(
+    LoggerFactory
+        .Create(builder => builder.AddConsole())
+        .CreateLogger<TestContainersService>()
+);
+
+// Start containers if not in production
+string otlpEndpoint = "http://localhost:4317";
+if (!builder.Environment.IsProduction())
+{
+    await testContainersService.StartAsync();
+    otlpEndpoint = testContainersService.GetOtlpGrpcEndpoint();
+}
+
+// Replace the singleton registration with the initialized instance
+builder.Services.AddSingleton(testContainersService);
+
 // Configure OpenTelemetry Tracing
 builder
     .Services.AddOpenTelemetry()
@@ -65,10 +83,9 @@ builder
             })
             .AddOtlpExporter(options =>
             {
-                // Configure OTLP endpoint for traces
+                // Configure OTLP endpoint for traces using TestContainers
                 options.Endpoint = new Uri(
-                    builder.Configuration["OpenTelemetry:OtlpEndpoint"]
-                        ?? "http://localhost:4317"
+                    builder.Configuration["OpenTelemetry:OtlpEndpoint"] ?? otlpEndpoint
                 );
                 options.Protocol = OtlpExportProtocol.Grpc;
             })
@@ -80,10 +97,9 @@ builder
             .AddHttpClientInstrumentation()
             .AddOtlpExporter(options =>
             {
-                // Configure OTLP endpoint for metrics
+                // Configure OTLP endpoint for metrics using TestContainers
                 options.Endpoint = new Uri(
-                    builder.Configuration["OpenTelemetry:OtlpEndpoint"]
-                        ?? "http://localhost:4317"
+                    builder.Configuration["OpenTelemetry:OtlpEndpoint"] ?? otlpEndpoint
                 );
                 options.Protocol = OtlpExportProtocol.Grpc;
             })
@@ -93,10 +109,9 @@ builder
 builder.Logging.AddOpenTelemetry(logging =>
     logging.AddOtlpExporter(options =>
     {
-        // Configure OTLP endpoint for logs
+        // Configure OTLP endpoint for logs using TestContainers
         options.Endpoint = new Uri(
-            builder.Configuration["OpenTelemetry:OtlpEndpoint"]
-                ?? "http://localhost:4317"
+            builder.Configuration["OpenTelemetry:OtlpEndpoint"] ?? otlpEndpoint
         );
         options.Protocol = OtlpExportProtocol.Grpc;
     })
@@ -135,11 +150,10 @@ builder.Services.AddSingleton(activitySource);
 
 var app = builder.Build();
 
-// Initialize TestContainers if not in production
+// Initialize database with TestContainers if not in production
 if (!app.Environment.IsProduction())
 {
     var testContainers = app.Services.GetRequiredService<TestContainersService>();
-    await testContainers.StartAsync();
     await testContainers.InitializeDatabaseAsync(app.Services);
 }
 
