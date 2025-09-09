@@ -1,31 +1,33 @@
 # OpenTelemetry .NET Demo
 
-A comprehensive demonstration of OpenTelemetry integration in a .NET 8 Web API application, featuring observability with Grafana LGTM stack (Loki, Grafana, Tempo, Mimir), Entity Framework Core with SQL Server via TestContainers.
+A comprehensive demonstration of OpenTelemetry integration in a .NET 8 Web API application, featuring observability with Grafana LGTM stack (Loki, Grafana, Tempo, Mimir), Entity Framework Core with SQL Server, all managed automatically via TestContainers.
 
 ## 🚀 Features
 
 - **Minimal Web API Setup** - Clean .NET 8 minimal API structure
 - **OpenTelemetry Integration** - Complete observability with traces, metrics, and logs
-- **Grafana LGTM Stack** - Full observability stack in Docker containers
+- **Grafana LGTM Stack** - Full observability stack managed via TestContainers
 - **SQL Server with TestContainers** - Containerized database for development and testing
 - **Entity Framework Core** - Database operations with automatic instrumentation
 - **HTTP Call Logging** - External API calls with distributed tracing
 - **Database Call Logging** - SQL queries and database operations tracking
 - **Custom Metrics and Traces** - Application-specific observability data
+- **Fully Automated Infrastructure** - No manual Docker commands required
 
 ## 🏗️ Architecture
 
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
 │   .NET Web API  │───►│ OpenTelemetry    │───►│ OTLP Collector  │
-│                 │    │ Instrumentation  │    │                 │
+│                 │    │ Instrumentation  │    │ (TestContainers)│
 └─────────────────┘    └──────────────────┘    └─────────────────┘
          │                                              │
          ▼                                              ▼
 ┌─────────────────┐                            ┌─────────────────┐
-│ SQL Server      │                            │ Grafana Stack   │
-│ (TestContainers)│                            │ - Grafana       │
-└─────────────────┘                            │ - Tempo         │
+│ SQL Server      │                            │ Grafana LGTM    │
+│ (TestContainers)│                            │ (TestContainers)│
+└─────────────────┘                            │ - Grafana       │
+                                               │ - Tempo         │
                                                │ - Loki          │
                                                │ - Prometheus    │
                                                └─────────────────┘
@@ -52,6 +54,8 @@ A comprehensive demonstration of OpenTelemetry integration in a .NET 8 Web API a
 - `OpenTelemetry.Exporter.OpenTelemetryProtocol` - OTLP exporter
 
 ### TestContainers
+
+- `Testcontainers` - Generic TestContainers support for custom containers
 - `Testcontainers.MsSql` - SQL Server TestContainers support
 
 ## 🚀 Quick Start
@@ -182,15 +186,17 @@ dotnet ef migrations remove
 - `ASPNETCORE_ENVIRONMENT` - Environment name
 - `OpenTelemetry__OtlpEndpoint` - OTLP collector endpoint
 
-## 🐳 Docker Configuration
+## 🐳 Container Management
 
-The observability stack is configured in `docker-compose.yml`:
+The observability stack is managed automatically by TestContainers:
 
-- **Grafana**: Visualization and dashboards
-- **Tempo**: Distributed tracing backend
-- **Loki**: Log aggregation
-- **Prometheus**: Metrics storage
-- **OpenTelemetry Collector**: Telemetry data collection and forwarding
+- **Grafana LGTM Container**: All-in-one observability stack including:
+  - **Grafana**: Visualization and dashboards
+  - **Tempo**: Distributed tracing backend  
+  - **Loki**: Log aggregation
+  - **Prometheus**: Metrics storage
+  - **OpenTelemetry Collector**: Telemetry data collection and forwarding
+- **SQL Server Container**: Database with automatic migrations
 
 ## 📈 Custom Metrics
 
@@ -269,7 +275,8 @@ dotnet run --verbosity diagnostic
 
 - [OpenTelemetry .NET Documentation](https://opentelemetry.io/docs/instrumentation/net/)
 - [Grafana Documentation](https://grafana.com/docs/)
-- [TestContainers .NET](https://testcontainers.com/modules/mssql/)
+- [TestContainers .NET](https://testcontainers.com/)
+- [TestContainers SQL Server Module](https://testcontainers.com/modules/mssql/)
 - [Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/)
 
 ## 📄 License
